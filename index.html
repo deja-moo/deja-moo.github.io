@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- TODO: update page title -->
+    <title>foobar — AI Dabbler</title>
+
+    <!-- TODO: add your own Google Analytics tag, or delete this block -->
+    <!--
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-XXXXXXXXXX');
+    </script>
+    -->
+
+    <!-- TODO: add a real favicon -->
+    <!-- <link rel="icon" type="image/png" href="/static/images/favicon.png"> -->
+
+    <!-- TODO: add OG meta tags for link previews -->
+    <!--
+    <meta property="og:title" content="foobar — AI Dabbler">
+    <meta property="og:description" content="Part-time builder, full-time AI enthusiast.">
+    <meta property="og:image" content="https://deja-moo.github.io/static/images/og.png">
+    <meta property="og:url" content="https://deja-moo.github.io">
+    -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===== RESET & BASE ===== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #F5F5F7;
+            --window: #FFFFFF;
+            --sidebar-bg: #F9F9F9;
+            --text: #1D1D1F;
+            --text-secondary: #86868B;
+            --text-tertiary: #AEAEB2;
+            --border: #E5E5E7;
+            --border-light: #F0F0F2;
+            --accent: #007AFF;
+            --accent-hover: #0056CC;
+            --status-live: #34C759;
+            --status-beta: #FF9F0A;
+            --status-archived: #8E8E93;
+            --row-hover: rgba(0, 122, 255, 0.04);
+            --shadow-window: 0 22px 70px 4px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.06);
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        html {
+            font-size: 14px;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border);
+        }
+
+        /* Fallback avatar shown when no image is provided */
+        .header-avatar-placeholder {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: white;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .header-name {
+            font-size: 1.14rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.02em;
+        }
+
+        .header-role {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 28px;
+        }
+
+        .header-nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 500;
+            transition: color 0.15s;
+        }
+
+        .header-nav a:hover {
+            color: var(--text);
+        }
+
+        /* ===== FINDER WINDOW ===== */
+        .finder-window {
+            max-width: 1200px;
+            margin: 0 auto 40px;
+            padding: 0 40px;
+        }
+
+        .window {
+            background: var(--window);
+            border-radius: 12px;
+            box-shadow: var(--shadow-window);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Title bar */
+        .window-titlebar {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(180deg, #FAFAFA 0%, #F5F5F5 100%);
+            gap: 10px;
+            user-select: none;
+        }
+
+        .window-dots {
+            display: flex;
+            gap: 7px;
+            margin-right: 8px;
+        }
+
+        .window-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .window-dot.red    { background: #FF5F57; }
+        .window-dot.yellow { background: #FFBD2E; }
+        .window-dot.green  { background: #28CA42; }
+
+        .window-title {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            flex: 1;
+            text-align: center;
+        }
+
+        .window-title-spacer {
+            width: 52px;
+        }
+
+        /* Window body */
+        .window-body {
+            display: flex;
+            min-height: 520px;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 180px;
+            min-width: 180px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            padding: 16px 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-section {
+            margin-bottom: 8px;
+        }
+
+        .sidebar-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 6px 18px 4px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 18px;
+            font-size: 0.92rem;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.12s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: var(--font);
+        }
+
+        .sidebar-item:hover {
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        .sidebar-item.active {
+            background: var(--accent);
+            color: white;
+            border-radius: 6px;
+            margin: 0 8px;
+            width: calc(100% - 16px);
+            padding: 6px 10px;
+        }
+
+        .sidebar-item .icon {
+            font-size: 1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-sub {
+            padding-left: 46px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .sidebar-sub.active {
+            color: white;
+            padding-left: 10px;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Column header */
+        .list-header {
+            display: grid;
+            grid-template-columns: 44px 1fr 120px 150px 80px;
+            column-gap: 16px;
+            padding: 8px 20px;
+            border-bottom: 1px solid var(--border);
+            background: #FAFAFA;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            user-select: none;
+        }
+
+        /* Rows */
+        .list-body {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .list-row {
+            display: grid;
+            grid-template-columns: 44px 1fr 120px 150px 80px;
+            column-gap: 16px;
+            padding: 10px 20px;
+            border-bottom: 1px solid var(--border-light);
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.1s;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .list-row:hover {
+            background: var(--row-hover);
+        }
+
+        .list-row:last-child {
+            border-bottom: none;
+        }
+
+        .row-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .row-icon-emoji {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .row-name {
+            font-weight: 600;
+            font-size: 0.92rem;
+            color: var(--text);
+        }
+
+        .row-desc {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-top: 1px;
+        }
+
+        .row-category {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .row-stack {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .row-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-dot.live     { background: var(--status-live); }
+        .status-dot.beta     { background: var(--status-beta); }
+        .status-dot.archived { background: var(--status-archived); }
+
+        /* ===== INFO PANEL ===== */
+        .info-panel {
+            width: 200px;
+            min-width: 200px;
+            border-left: 1px solid var(--border);
+            padding: 20px;
+            background: var(--sidebar-bg);
+        }
+
+        .info-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 16px;
+        }
+
+        .info-group {
+            margin-bottom: 18px;
+        }
+
+        .info-label {
+            font-size: 0.78rem;
+            color: var(--text-tertiary);
+            margin-bottom: 2px;
+        }
+
+        .info-value {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .info-detail {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .info-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 16px 0;
+        }
+
+        /* ===== WRITING VIEW ===== */
+        .writing-view {
+            display: none;
+            flex-direction: column;
+        }
+
+        .writing-view.active {
+            display: flex;
+        }
+
+        .experiments-view {
+            display: none;
+            flex-direction: column;
+        }
+
+        .experiments-view.active {
+            display: flex;
+        }
+
+        .projects-view.hidden {
+            display: none;
+        }
+
+        .writing-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-light);
+            cursor: pointer;
+            transition: background 0.1s;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .writing-row:hover {
+            background: var(--row-hover);
+        }
+
+        .writing-row:last-child {
+            border-bottom: none;
+        }
+
+        .writing-icon {
+            font-size: 1.2rem;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .writing-title {
+            font-weight: 600;
+            font-size: 0.92rem;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .writing-desc {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .writing-meta {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+            margin-top: 4px;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px 40px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-copy {
+            font-size: 0.82rem;
+            color: var(--text-tertiary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: color 0.15s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        /* ===== MOBILE ===== */
+        @media (max-width: 768px) {
+            .header {
+                padding: 16px 20px;
+            }
+
+            .header-nav {
+                display: none;
+            }
+
+            .finder-window {
+                padding: 0 16px;
+            }
+
+            .window-body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: unset;
+                flex-direction: row;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                padding: 8px 12px;
+                overflow-x: auto;
+                gap: 4px;
+            }
+
+            .sidebar-section {
+                margin-bottom: 0;
+            }
+
+            .sidebar-label {
+                display: none;
+            }
+
+            .sidebar-item {
+                white-space: nowrap;
+                padding: 6px 12px;
+                font-size: 0.82rem;
+                border-radius: 6px;
+            }
+
+            .sidebar-item.active {
+                margin: 0;
+                width: auto;
+            }
+
+            .sidebar-sub {
+                padding-left: 12px;
+            }
+
+            .sidebar-sub.active {
+                padding-left: 12px;
+            }
+
+            .info-panel {
+                display: none;
+            }
+
+            .list-header {
+                grid-template-columns: 36px 1fr 80px;
+                padding: 8px 14px;
+            }
+
+            .list-header .col-category,
+            .list-header .col-stack {
+                display: none;
+            }
+
+            .list-row {
+                grid-template-columns: 36px 1fr 80px;
+                padding: 10px 14px;
+            }
+
+            .row-category,
+            .row-stack {
+                display: none;
+            }
+
+            .row-icon {
+                width: 24px;
+                height: 24px;
+                border-radius: 5px;
+            }
+
+            .row-icon-emoji {
+                width: 24px;
+                height: 24px;
+            }
+
+            .footer {
+                flex-direction: column;
+                gap: 12px;
+                padding: 16px 20px 32px;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .info-panel {
+                display: block;
+                width: 100%;
+                min-width: unset;
+                border-left: none;
+                border-top: 1px solid var(--border);
+                padding: 16px 20px;
+            }
+
+            .info-panel .info-groups {
+                display: grid;
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 12px;
+            }
+
+            .info-panel .info-divider {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header class="header">
+        <div class="header-left">
+            <!--
+                TODO: replace with your headshot.
+                Add a file at static/images/headshot.png and swap the placeholder div below
+                for: <img src="/static/images/headshot.png" alt="foobar" class="header-avatar">
+            -->
+            <div class="header-avatar-placeholder">f</div>
+            <div>
+                <!-- TODO: update name and role -->
+                <div class="header-name">foobar</div>
+                <div class="header-role">AI Dabbler</div>
+            </div>
+        </div>
+        <nav class="header-nav">
+            <!-- TODO: replace # hrefs with your real LinkedIn, GitHub, and email -->
+            <a href="https://github.com/deja-moo" target="_blank">GitHub</a>
+            <a href="#" target="_blank">LinkedIn</a>   <!-- TODO: add LinkedIn URL -->
+            <a href="mailto:you@example.com">Contact</a> <!-- TODO: add your email -->
+        </nav>
+    </header>
+
+    <!-- ===== FINDER WINDOW ===== -->
+    <div class="finder-window">
+        <div class="window">
+
+            <!-- Title bar -->
+            <div class="window-titlebar">
+                <div class="window-dots">
+                    <div class="window-dot red"></div>
+                    <div class="window-dot yellow"></div>
+                    <div class="window-dot green"></div>
+                </div>
+                <!-- TODO: update window title -->
+                <span class="window-title">foobar / Workspace</span>
+                <div class="window-title-spacer"></div>
+            </div>
+
+            <!-- Window body -->
+            <div class="window-body">
+
+                <!-- ===== SIDEBAR ===== -->
+                <nav class="sidebar">
+                    <div class="sidebar-section">
+                        <div class="sidebar-label">Browse</div>
+                        <button class="sidebar-item active" data-view="projects" data-filter="all">
+                            <span class="icon">📂</span> Projects
+                        </button>
+                        <!-- TODO: rename or add/remove subcategories to match your actual project tags -->
+                        <button class="sidebar-item sidebar-sub" data-view="projects" data-filter="ai">
+                            AI / ML
+                        </button>
+                        <button class="sidebar-item sidebar-sub" data-view="projects" data-filter="web">
+                            Web
+                        </button>
+                        <button class="sidebar-item sidebar-sub" data-view="projects" data-filter="cv">
+                            Computer Vision
+                        </button>
+                    </div>
+                    <div class="sidebar-section">
+                        <button class="sidebar-item" data-view="writing">
+                            <span class="icon">✍️</span> Writing
+                        </button>
+                    </div>
+                    <div class="sidebar-section">
+                        <button class="sidebar-item" data-view="experiments">
+                            <span class="icon">🧪</span> Experiments
+                        </button>
+                    </div>
+                </nav>
+
+                <!-- ===== MAIN CONTENT ===== -->
+                <div class="main-content">
+
+                    <!-- Projects view -->
+                    <div class="projects-view">
+                        <div class="list-header">
+                            <div></div>
+                            <div>Name</div>
+                            <div class="col-category">Category</div>
+                            <div class="col-stack">Stack</div>
+                            <div>Status</div>
+                        </div>
+                        <div class="list-body">
+
+                            <!--
+                                TODO: replace each list-row with your real projects.
+                                - href: link to a detail page, external URL, or "#" if not ready
+                                - data-cat: space-separated filter tags matching sidebar data-filter values
+                                - row-icon-emoji: pick a relevant emoji + background color
+                                  OR swap for: <img src="/static/images/your_image.png" alt="..." class="row-icon">
+                            -->
+
+                            <!-- Project 1: Live AI project -->
+                            <a href="#" class="list-row" data-cat="ai web">
+                                <div class="row-icon-emoji" style="background: #5856D6; color: white;">🍽️</div>
+                                <div>
+                                    <div class="row-name">NeuralNosh</div>
+                                    <div class="row-desc">Point your camera at the fridge. Get a recipe. Try not to eat the camera.</div>
+                                </div>
+                                <div class="row-category">AI / Web</div>
+                                <div class="row-stack">Next.js, Gemini</div>
+                                <div class="row-status">
+                                    <span class="status-dot live"></span> Live
+                                </div>
+                            </a>
+
+                            <!-- Project 2: Live web project -->
+                            <a href="#" class="list-row" data-cat="ai web">
+                                <div class="row-icon-emoji" style="background: #FF2D55; color: white;">🎵</div>
+                                <div>
+                                    <div class="row-name">VibeCheck</div>
+                                    <div class="row-desc">Real-time mood analysis from your Spotify listening history</div>
+                                </div>
+                                <div class="row-category">AI / Web</div>
+                                <div class="row-stack">React, Python</div>
+                                <div class="row-status">
+                                    <span class="status-dot live"></span> Live
+                                </div>
+                            </a>
+
+                            <!-- Project 3: Beta computer vision project -->
+                            <a href="#" class="list-row" data-cat="ai cv">
+                                <div class="row-icon-emoji" style="background: #30B0C7; color: white;">🌙</div>
+                                <div>
+                                    <div class="row-name">DreamMapper</div>
+                                    <div class="row-desc">Visualize recurring themes in your dream journal using computer vision</div>
+                                </div>
+                                <div class="row-category">Vision AI</div>
+                                <div class="row-stack">Streamlit, Gemini</div>
+                                <div class="row-status">
+                                    <span class="status-dot beta"></span> Beta
+                                </div>
+                            </a>
+
+                            <!-- Project 4: Beta AI/web project -->
+                            <a href="#" class="list-row" data-cat="ai web">
+                                <div class="row-icon-emoji" style="background: #34C759; color: white;">📄</div>
+                                <div>
+                                    <div class="row-name">PaperTrail</div>
+                                    <div class="row-desc">Turns research papers into visual mind maps you'll actually read</div>
+                                </div>
+                                <div class="row-category">AI / Web</div>
+                                <div class="row-stack">Next.js, Claude</div>
+                                <div class="row-status">
+                                    <span class="status-dot beta"></span> Beta
+                                </div>
+                            </a>
+
+                            <!-- Project 5: Beta web project -->
+                            <a href="#" class="list-row" data-cat="web">
+                                <div class="row-icon-emoji" style="background: #FF9F0A; color: white;">🐾</div>
+                                <div>
+                                    <div class="row-name">PixelPet</div>
+                                    <div class="row-desc">A Tamagotchi that grows (or dies) based on your daily step count</div>
+                                </div>
+                                <div class="row-category">Web / Mobile</div>
+                                <div class="row-stack">Swift, HealthKit</div>
+                                <div class="row-status">
+                                    <span class="status-dot beta"></span> Beta
+                                </div>
+                            </a>
+
+                            <!-- Project 6: Archived computer vision project -->
+                            <a href="#" class="list-row" data-cat="cv web">
+                                <div class="row-icon-emoji" style="background: #636366; color: white;">🎨</div>
+                                <div>
+                                    <div class="row-name">SoundSight</div>
+                                    <div class="row-desc">Converts music into abstract generative art in real time</div>
+                                </div>
+                                <div class="row-category">Computer Vision</div>
+                                <div class="row-stack">p5.js, Tone.js</div>
+                                <div class="row-status">
+                                    <span class="status-dot archived"></span> Archived
+                                </div>
+                            </a>
+
+                        </div><!-- /list-body -->
+                    </div><!-- /projects-view -->
+
+                    <!-- ===== WRITING VIEW ===== -->
+                    <div class="writing-view">
+                        <div class="list-header">
+                            <div></div>
+                            <div>Title</div>
+                            <div class="col-category">Platform</div>
+                            <div class="col-stack"></div>
+                            <div></div>
+                        </div>
+                        <div class="list-body">
+
+                            <!-- TODO: replace each writing-row with your real articles/posts -->
+
+                            <a href="#" class="writing-row">
+                                <span class="writing-icon">📝</span>
+                                <div>
+                                    <div class="writing-title">I Let an AI Plan My Entire Week. Here's What Happened.</div>
+                                    <div class="writing-desc">Seven days of AI-scheduled meetings, meals, and micro-breaks. Surprisingly: it worked. Mostly.</div>
+                                    <div class="writing-meta">Personal Blog</div>
+                                </div>
+                            </a>
+
+                            <a href="#" class="writing-row">
+                                <span class="writing-icon">📝</span>
+                                <div>
+                                    <div class="writing-title">The Surprisingly Hard Problem of Teaching AI What "Good" Means</div>
+                                    <div class="writing-desc">Reward hacking, alignment tax, and why your AI assistant keeps optimizing for the wrong thing.</div>
+                                    <div class="writing-meta">LinkedIn Article</div>
+                                </div>
+                            </a>
+
+                            <a href="#" class="writing-row">
+                                <span class="writing-icon">📝</span>
+                                <div>
+                                    <div class="writing-title">I Built 6 Apps in 6 Weeks. Here's What Broke Every Time.</div>
+                                    <div class="writing-desc">Auth, rate limits, and the eternal curse of the "almost working" demo.</div>
+                                    <div class="writing-meta">LinkedIn Post</div>
+                                </div>
+                            </a>
+
+                            <a href="#" class="writing-row">
+                                <span class="writing-icon">📝</span>
+                                <div>
+                                    <div class="writing-title">Why Prompts Are the New Unit Tests</div>
+                                    <div class="writing-desc">And why you should be treating them with the same discipline.</div>
+                                    <div class="writing-meta">Personal Blog</div>
+                                </div>
+                            </a>
+
+                        </div>
+                    </div><!-- /writing-view -->
+
+                    <!-- ===== EXPERIMENTS VIEW ===== -->
+                    <div class="experiments-view">
+                        <div class="list-body">
+
+                            <!-- TODO: replace with your real experiments -->
+
+                            <a href="#" class="writing-row">
+                                <span class="writing-icon">🤝</span>
+                                <div>
+                                    <div class="writing-title">Can AI Negotiate Better Than Me?</div>
+                                    <div class="writing-desc">I ran 50 salary negotiation rounds between Claude and Gemini. Spoiler: yes, embarrassingly so.</div>
+                                    <div class="writing-meta">2 agents · Claude Sonnet vs Gemini Flash</div>
+                                </div>
+                            </a>
+
+                            <a href="#" class="writing-row">
+                                <span class="writing-icon">⚖️</span>
+                                <div>
+                                    <div class="writing-title">100 AI Agents, 1 Moral Dilemma</div>
+                                    <div class="writing-desc">No two answered the same way. Some were philosophers. Some were terrifying.</div>
+                                    <div class="writing-meta">100 agents · GPT-4o · $1.20 total cost</div>
+                                </div>
+                            </a>
+
+                            <a href="#" class="writing-row">
+                                <span class="writing-icon">⏳</span>
+                                <div>
+                                    <div class="writing-title">Teaching an AI to Procrastinate</div>
+                                    <div class="writing-desc">I added delay penalties and reward decay to a task-scheduling agent. It found loopholes immediately.</div>
+                                    <div class="writing-meta">1 agent · Claude Haiku · self-pacing experiment</div>
+                                </div>
+                            </a>
+
+                            <a href="#" class="writing-row">
+                                <span class="writing-icon">🗳️</span>
+                                <div>
+                                    <div class="writing-title">AI Town Hall: 500 Agents Vote on a Policy</div>
+                                    <div class="writing-desc">Give 500 agents conflicting interests and one binding vote. Democracy gets weird fast.</div>
+                                    <div class="writing-meta">500 agents · Gemini Flash Lite · $0.45 total cost</div>
+                                </div>
+                            </a>
+
+                        </div>
+                    </div><!-- /experiments-view -->
+
+                </div><!-- /main-content -->
+
+                <!-- ===== INFO PANEL ===== -->
+                <aside class="info-panel">
+                    <div class="info-title">Profile</div>
+                    <!--
+                        TODO: replace with your real bio.
+                        Keep it to 2-3 sentences. This is the right-side panel visible on desktop.
+                    -->
+                    <div class="info-detail" style="margin-bottom: 24px;">
+                        Part-time builder, full-time AI enthusiast. I make things that probably shouldn't exist — and occasionally, things that should. Somewhere between researcher and tinkerer, with a soft spot for weird edge cases.
+                    </div>
+                    <div class="info-divider"></div>
+
+                    <div class="info-title">Technical Expertise</div>
+                    <div class="info-groups">
+
+                        <!--
+                            TODO: replace these three skill groups with your real tech areas.
+                            The original uses hardware metaphors (Processor/Memory/Network) — keep or rename freely.
+                        -->
+
+                        <div class="info-group">
+                            <div class="info-label">Processor</div>
+                            <!-- TODO: your primary AI/ML skills -->
+                            <div class="info-value">AI & Prompting</div>
+                            <div class="info-detail">Claude, Gemini, GPT-4, Prompt Engineering, RAG Architectures</div>
+                        </div>
+                        <div class="info-divider"></div>
+
+                        <div class="info-group">
+                            <div class="info-label">Memory</div>
+                            <!-- TODO: your building/engineering skills -->
+                            <div class="info-value">Full-Stack Building</div>
+                            <div class="info-detail">Next.js, React, Python, Streamlit, FastAPI</div>
+                        </div>
+                        <div class="info-divider"></div>
+
+                        <div class="info-group">
+                            <div class="info-label">Network</div>
+                            <!-- TODO: your infrastructure/cloud skills -->
+                            <div class="info-value">Cloud & Infra</div>
+                            <div class="info-detail">Vercel, Firebase, GCP, Supabase</div>
+                        </div>
+
+                    </div>
+                </aside>
+
+            </div><!-- /window-body -->
+        </div><!-- /window -->
+    </div><!-- /finder-window -->
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <!-- TODO: update copyright name -->
+        <span class="footer-copy">&copy; 2026 foobar. All rights reserved.</span>
+        <div class="footer-links">
+            <a href="https://github.com/deja-moo" target="_blank">GitHub</a>
+            <a href="#" target="_blank">LinkedIn</a>   <!-- TODO: add LinkedIn URL -->
+            <a href="mailto:you@example.com">Email</a> <!-- TODO: add your email -->
+        </div>
+    </footer>
+
+    <!-- ===== SIDEBAR NAVIGATION JS ===== -->
+    <script>
+        const sidebarItems = document.querySelectorAll('.sidebar-item');
+        const projectsView = document.querySelector('.projects-view');
+        const writingView  = document.querySelector('.writing-view');
+        const experimentsView = document.querySelector('.experiments-view');
+        const listRows = document.querySelectorAll('.list-row');
+
+        sidebarItems.forEach(item => {
+            item.addEventListener('click', () => {
+                sidebarItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+
+                const view   = item.dataset.view;
+                const filter = item.dataset.filter;
+
+                projectsView.classList.add('hidden');
+                writingView.classList.remove('active');
+                experimentsView.classList.remove('active');
+
+                if (view === 'writing') {
+                    writingView.classList.add('active');
+                } else if (view === 'experiments') {
+                    experimentsView.classList.add('active');
+                } else {
+                    projectsView.classList.remove('hidden');
+                    listRows.forEach(row => {
+                        if (filter === 'all') {
+                            row.style.display = '';
+                        } else {
+                            const cats = row.dataset.cat || '';
+                            row.style.display = cats.includes(filter) ? '' : 'none';
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
